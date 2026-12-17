@@ -19,61 +19,39 @@ router.get('/register', (req, res) => {
     res.render('auth/register', { error: null, successMessage: null });
 });
 
+// POST /auth/register - Process user registration with CSPC domain verification
 router.post('/register', async (req, res) => {
     try {
-        const name = (req.body.name || '').trim();
-        const email = (req.body.email || '').trim().toLowerCase();
-        const password = (req.body.password || '').trim();
-        const confirmPassword = (req.body.confirmPassword || '').trim();
-        const role = validRoles.includes(req.body.role) ? req.body.role : 'student';
+        const { name, email, password, role } = req.body;
+        const normalizedEmail = (email || '').trim().toLowerCase();
+        const selectedRole = role || 'student';
 
-        if (!name || name.length < 2) {
+        // Institutional Email Domain Verification
+        if (selectedRole === 'student' && !normalizedEmail.endsWith('@my.cspc.edu.ph')) {
             return res.render('auth/register', {
-                error: 'Full name must be at least 2 characters long.',
-                successMessage: null
+                error: 'Students must register using a valid @my.cspc.edu.ph email address.'
             });
         }
 
-        if (!emailPattern.test(email)) {
+        if ((selectedRole === 'faculty' || selectedRole === 'staff') && !normalizedEmail.endsWith('@cspc.edu.ph')) {
             return res.render('auth/register', {
-                error: 'Please enter a valid email address.',
-                successMessage: null
+                error: 'Faculty and Staff must register using a valid @cspc.edu.ph email address.'
             });
         }
 
-        if (password.length < 6) {
-            return res.render('auth/register', {
-                error: 'Password must be at least 6 characters long.',
-                successMessage: null
-            });
-        }
-
-        if (password !== confirmPassword) {
-            return res.render('auth/register', {
-                error: 'Passwords do not match.',
-                successMessage: null
-            });
-        }
-
-        const [existing] = await db.query('SELECT id FROM users WHERE LOWER(email) = LOWER(?)', [email]);
+        // Check if email already exists
+        const [existing] = await db.query('SELECT * FROM users WHERE email = ?', [normalizedEmail]);
         if (existing.length > 0) {
-            return res.render('auth/register', {
-                error: 'This email is already registered in the system.',
-                successMessage: null
-            });
+            return res.render('auth/register', { error: 'Email is already registered.' });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 12);
-
+        // Insert new user into database
         await db.query(
             'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-            [name, email, hashedPassword, role]
+            [name, normalizedEmail, password, selectedRole]
         );
 
-        return res.render('auth/login', {
-            error: null,
-            successMessage: 'Registration successful. Please log in with your new account.'
-        });
+        res.redirect('/auth/login');
     } catch (err) {
         console.error(err);
         res.status(500).send('Server error during registration.');
