@@ -6,6 +6,69 @@
   <title>Dashboard - EDUVoice</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/button.css">
+  <style>
+    /* CSPC institutional palette & typography overrides for Dashboard */
+    body.dashboard-body {
+      background-color: #f0f2f5;
+      color: #1f2937;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .dashboard-main {
+      background-color: #f0f2f5;
+    }
+    .dashboard-header h1,
+    .dashboard-card h2 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      color: #002147;
+    }
+    .dashboard-sidebar {
+      background: linear-gradient(180deg, #002147, #00152e);
+    }
+    .dashboard-nav-item.active {
+      background: #b22222;
+      color: #ffffff;
+    }
+    .overview-metric strong {
+      color: #002147;
+    }
+    .overview-metric:last-child strong {
+      color: #b22222;
+    }
+    .metric-icon {
+      background: #e8eef5;
+      color: #002147;
+    }
+    .dashboard-table th {
+      background: #e8eef5;
+      color: #002147;
+    }
+    .dashboard-table td a:hover {
+      color: #b22222;
+    }
+    .dashboard-status.in-progress {
+      background: #b22222;
+    }
+    .dashboard-status.resolved {
+      background: #002147;
+    }
+    .dashboard-status.pending {
+      background: #1a3d6b;
+    }
+    .announcement-accent.terracotta {
+      background: #b22222;
+    }
+    .announcement-accent.green {
+      background: #002147;
+    }
+    .dashboard-action.primary {
+      background: linear-gradient(180deg, #002147, #00152e);
+      color: #ffffff;
+    }
+    .dashboard-action.secondary {
+      border-color: #002147;
+      color: #002147;
+    }
+  </style>
 </head>
 <body class="dashboard-body">
   <div class="dashboard-shell">
@@ -21,15 +84,14 @@
       </nav>
 
       <!-- Conditionally render Admin Dashboard option if user role is admin -->
-      <!-- Conditionally render Admin Dashboard option if user role is admin -->
       <% if (user && user.role === 'admin') { %>
         <div style="padding: 0 16px; margin-top: 18px; margin-bottom: 12px;">
           <a href="/admin/dashboard" 
-             style="background: #ffffff; color: #0f172a; border: 2px solid #f59e0b; border-radius: 8px; font-weight: 600; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.06); text-decoration: none; width: 100%; box-sizing: border-box; overflow: hidden;">
-            <span style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #0f172a;">
+             style="background: #ffffff; color: #002147; border: 2px solid #b22222; border-radius: 8px; font-weight: 600; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,33,71,0.12); text-decoration: none; width: 100%; box-sizing: border-box; overflow: hidden;">
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #002147;">
               <span aria-hidden="true">🛡️</span> Admin Panel
             </span>
-            <span style="background: #fef3c7; color: #b45309; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; display: inline-block;">ADMIN</span>
+            <span style="background: #fdf2f2; color: #b22222; font-size: 0.6rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; display: inline-block;">ADMIN</span>
           </a>
         </div>
       <% } %>
@@ -45,10 +107,10 @@
       <header class="dashboard-header">
         <h1>Welcome back, <%= user.name.split(' ')[0] %>!</h1>
         <div class="dashboard-header-actions">
-          <a class="notification-button" href="#campus-announcements" aria-label="View campus announcements" title="View announcements">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><i></i>
+          <a class="notification-button" href="#campus-announcements" aria-label="View campus announcements" title="View announcements" style="color: #002147;">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg><i style="background: #b22222; border-color: #f0f2f5;"></i>
           </a>
-          <a class="profile-avatar" href="/auth/profile" aria-label="View your profile" title="View profile">
+          <a class="profile-avatar" href="/auth/profile" aria-label="View your profile" title="View profile" style="background: linear-gradient(145deg, #e8eef5, #002147); color: #ffffff;">
             <%= user.name.charAt(0).toUpperCase() %>
           </a>
         </div>
@@ -75,7 +137,7 @@
           <section class="dashboard-card submissions-card" id="recent-submissions" aria-labelledby="submissions-title">
             <h2 id="submissions-title">Recent Submissions</h2>
             <% if (tickets.length === 0) { %>
-              <p class="dashboard-empty-state">No feedback submitted yet. <a href="/feedback/new">Submit your first suggestion</a>.</p>
+              <p class="dashboard-empty-state" style="background: #e8eef5; border-color: #cbd5e1; color: #002147;">No feedback submitted yet. <a href="/feedback/new" style="color: #b22222;">Submit your first suggestion</a>.</p>
             <% } else { %>
               <div class="dashboard-table-wrap">
                 <table class="dashboard-table">
@@ -95,7 +157,7 @@
                 </table>
               </div>
               <% if (tickets.length > 8) { %>
-                <a class="all-feedback-link" href="/feedback/mine">View all feedback</a>
+                <a class="all-feedback-link" href="/feedback/mine" style="color: #002147;">View all feedback</a>
               <% } %>
             <% } %>
           </section>

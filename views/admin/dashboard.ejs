@@ -7,10 +7,11 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/button.css">
     <style>
-        /* Dashboard-specific readability overrides */
+        /* Dashboard-specific readability overrides (CSPC Theme) */
         body {
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: #f0f2f5;
+            color: #1f2937;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
         .dashboard-container {
             max-width: 1200px;
@@ -18,7 +19,78 @@
             background: #ffffff;
             padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-top: 5px solid #002147;
+            box-shadow: 0 4px 12px rgba(0, 33, 71, 0.08);
+        }
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #f0f2f5;
+            border: 1px solid #d6dbe0;
+            border-left: 4px solid #002147;
+            border-radius: 8px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .stat-card.stat-submitted {
+            border-left-color: #1a3d6b;
+        }
+        .stat-card.stat-active {
+            border-left-color: #b22222;
+        }
+        .stat-card.stat-resolved {
+            border-left-color: #2e7d32;
+        }
+        .stat-card strong {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 1.75rem;
+            color: #002147;
+            line-height: 1.2;
+        }
+        .stat-card span {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #5a6573;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+        .chart-box {
+            background: #ffffff;
+            border: 1px solid #d6dbe0;
+            border-radius: 8px;
+            padding: 18px;
+        }
+        .chart-box h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: #002147;
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        @media (max-width: 900px) {
+            .quick-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 560px) {
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -26,8 +98,8 @@
     <div class="dashboard-container">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
             <div>
-                <h2 style="margin:0; color:#0f172a;">Admin Dashboard</h2>
-                <p style="margin:8px 0 0; color:#475569;">Ticket management queue</p>
+                <h2 style="margin:0; color:#002147; font-family:'Plus Jakarta Sans','Inter',sans-serif;">Admin Dashboard</h2>
+                <p style="margin:6px 0 0; color:#5a6573;">Ticket management queue & analytics</p>
             </div>
             <div class="header-actions">
                 <a href="/dashboard" class="nav-btn nav-btn-secondary">Back to Dashboard</a>
@@ -36,22 +108,35 @@
             </div>
         </div>
 
-        <div class="quick-stats" style="margin-top:20px; margin-bottom:25px;">
+        <!-- KPI Summary Cards -->
+        <div class="quick-stats">
             <div class="stat-card">
-                <strong><%= totalTickets || 0 %></strong>
+                <strong><%= typeof totalTickets !== 'undefined' ? totalTickets : (typeof analytics !== 'undefined' ? analytics.total : tickets.length) %></strong>
                 <span>Total Tickets</span>
             </div>
-            <div class="stat-card">
-                <strong><%= submittedCount || 0 %></strong>
+            <div class="stat-card stat-submitted">
+                <strong><%= typeof submittedCount !== 'undefined' ? submittedCount : (typeof analytics !== 'undefined' ? analytics.statusCounts['Submitted'] : 0) %></strong>
                 <span>Submitted</span>
             </div>
-            <div class="stat-card">
-                <strong><%= progressCount || 0 %></strong>
+            <div class="stat-card stat-active">
+                <strong><%= typeof progressCount !== 'undefined' ? progressCount : (typeof analytics !== 'undefined' ? (analytics.statusCounts['Under Review'] + analytics.statusCounts['In Progress']) : 0) %></strong>
                 <span>Under Review / In Progress</span>
             </div>
-            <div class="stat-card">
-                <strong><%= resolvedCount || 0 %></strong>
+            <div class="stat-card stat-resolved">
+                <strong><%= typeof resolvedCount !== 'undefined' ? resolvedCount : (typeof analytics !== 'undefined' ? analytics.resolved : 0) %></strong>
                 <span>Resolved / Closed</span>
+            </div>
+        </div>
+
+        <!-- Analytics Charts -->
+        <div class="charts-grid">
+            <div class="chart-box">
+                <h3>Tickets by Status</h3>
+                <canvas id="statusChart" height="140"></canvas>
+            </div>
+            <div class="chart-box">
+                <h3>Tickets by Category</h3>
+                <canvas id="categoryChart" height="140"></canvas>
             </div>
         </div>
 
@@ -60,12 +145,12 @@
         <% } else { %>
             <div style="display:flex; gap:15px; flex-wrap:wrap; margin-bottom:15px; align-items: flex-end;">
                 <div style="flex:2; min-width:220px;">
-                    <label for="ticket-search" style="display: block; margin-bottom: 5px; font-weight: 500; color: #334155;">Search tickets</label>
-                    <input type="text" id="ticket-search" placeholder="Tracking code, title, location, or description" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <label for="ticket-search" style="display: block; margin-bottom: 5px; font-weight: 600; color: #002147;">Search tickets</label>
+                    <input type="text" id="ticket-search" placeholder="Tracking code, title, location, or description" style="width: 100%; padding: 8px 12px; border: 1px solid #d6dbe0; border-radius: 6px;">
                 </div>
                 <div style="flex:1; min-width:160px;">
-                    <label for="status-filter" style="display: block; margin-bottom: 5px; font-weight: 500; color: #334155;">Status</label>
-                    <select id="status-filter" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <label for="status-filter" style="display: block; margin-bottom: 5px; font-weight: 600; color: #002147;">Status</label>
+                    <select id="status-filter" style="width: 100%; padding: 8px 12px; border: 1px solid #d6dbe0; border-radius: 6px;">
                         <option value="">All statuses</option>
                         <option value="Submitted">Submitted</option>
                         <option value="Under Review">Under Review</option>
@@ -75,18 +160,18 @@
                     </select>
                 </div>
             </div>
-            <p id="filter-count" style="color:#475569; margin:0 0 15px; font-size: 0.9rem;" aria-live="polite"></p>
+            <p id="filter-count" style="color:#5a6573; margin:0 0 15px; font-size: 0.9rem;" aria-live="polite"></p>
 
             <div style="overflow-x: auto;">
                 <table style="width: 100%; border-collapse: collapse; text-align: left;">
                     <thead>
-                        <tr style="border-bottom: 2px solid #e2e8f0; color: #475569;">
-                            <th style="padding: 10px;">Tracking Code</th>
-                            <th style="padding: 10px;">Category / Title</th>
-                            <th style="padding: 10px;">Location</th>
-                            <th style="padding: 10px;">Submitter</th>
-                            <th style="padding: 10px;">Status</th>
-                            <th style="padding: 10px;">Action</th>
+                        <tr style="background: #002147; color: #ffffff;">
+                            <th style="padding: 12px 10px;">Tracking Code</th>
+                            <th style="padding: 12px 10px;">Category / Title</th>
+                            <th style="padding: 12px 10px;">Location</th>
+                            <th style="padding: 12px 10px;">Submitter</th>
+                            <th style="padding: 12px 10px;">Status</th>
+                            <th style="padding: 12px 10px;">Action</th>
                         </tr>
                     </thead>
                     <tbody id="ticket-rows">
@@ -94,36 +179,36 @@
                             <tr class="ticket-row"
                                 data-status="<%= ticket.status %>"
                                 data-search="<%= [ticket.tracking_code, ticket.title, ticket.location, ticket.description].join(' ').toLowerCase() %>"
-                                style="border-bottom: 1px solid #f1f5f9;">
+                                style="border-bottom: 1px solid #e2e8f0;">
                                 <td style="padding: 12px 10px;"><strong><%= ticket.tracking_code %></strong></td>
                                 <td style="padding: 12px 10px;">
-                                    <span class="status-pill" style="font-size:11px; background:#e2e8f0; color:#334155; padding: 2px 8px; border-radius: 4px; margin-bottom:6px; display:inline-block;"><%= ticket.category %></span><br>
-                                    <a href="/feedback/details/<%= ticket.id %>" style="color: #0d4d3e; text-decoration: none;"><strong><%= ticket.title %></strong></a><br>
-                                    <small style="color: #64748b;"><%= ticket.description.length > 120 ? ticket.description.slice(0, 120) + '…' : ticket.description %></small>
+                                    <span class="status-pill" style="font-size:11px; background:#e2e8f0; color:#002147; padding: 2px 8px; border-radius: 4px; margin-bottom:6px; display:inline-block; font-weight:600;"><%= ticket.category %></span><br>
+                                    <a href="/feedback/details/<%= ticket.id %>" style="color: #002147; text-decoration: none;"><strong><%= ticket.title %></strong></a><br>
+                                    <small style="color: #5a6573;"><%= ticket.description.length > 120 ? ticket.description.slice(0, 120) + '…' : ticket.description %></small>
                                     <% if (ticket.attachment_path) { %>
-                                        <br><small><a href="<%= ticket.attachment_path %>" target="_blank" rel="noopener" style="color: #2563eb;">View attachment</a></small>
+                                        <br><small><a href="<%= ticket.attachment_path %>" target="_blank" rel="noopener" style="color: #b22222; font-weight: 600;">View attachment</a></small>
                                     <% } %>
                                 </td>
                                 <td style="padding: 12px 10px; color: #334155;"><%= ticket.location %></td>
                                 <td style="padding: 12px 10px; color: #334155;"><%= ticket.is_anonymous ? 'Anonymous' : (ticket.user_id ? 'Registered user' : 'Guest') %></td>
-                                <td style="padding: 12px 10px;"><span class="status-pill" style="padding: 3px 8px; background: #e0f2fe; color: #0369a1; border-radius: 4px; font-size: 12px;"><%= ticket.status %></span></td>
+                                <td style="padding: 12px 10px;"><span class="status-pill" style="padding: 3px 8px; background: #e8eef5; color: #002147; border-radius: 4px; font-size: 12px; font-weight: 600;"><%= ticket.status %></span></td>
                                 <td style="padding: 12px 10px;">
                                     <form action="/admin/ticket/<%= ticket.id %>/update" method="POST" style="min-width:200px;">
                                         <label for="status-<%= ticket.id %>" style="display:none;">Status for <%= ticket.tracking_code %></label>
-                                        <select id="status-<%= ticket.id %>" name="status" style="width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
+                                        <select id="status-<%= ticket.id %>" name="status" style="width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #d6dbe0; border-radius: 4px;">
                                             <% ['Submitted', 'Under Review', 'In Progress', 'Resolved', 'Closed'].forEach(status => { %>
                                                 <option value="<%= status %>" <%= ticket.status === status ? 'selected' : '' %>><%= status %></option>
                                             <% }) %>
                                         </select>
                                         <label for="remarks-<%= ticket.id %>" style="display:none;">Remarks for <%= ticket.tracking_code %></label>
-                                        <input type="text" id="remarks-<%= ticket.id %>" name="admin_remarks" placeholder="Add official remark..." maxlength="500" value="<%= ticket.admin_remarks || '' %>" style="width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #cbd5e1; border-radius: 4px;">
-                                        <button type="submit" class="btn btn-success" style="width:100%; padding: 8px; background: #0d4d3e; color: white; border: none; border-radius: 4px; cursor: pointer;">Update Ticket</button>
+                                        <input type="text" id="remarks-<%= ticket.id %>" name="admin_remarks" placeholder="Add official remark..." maxlength="500" value="<%= ticket.admin_remarks || '' %>" style="width: 100%; padding: 6px; margin-bottom: 8px; border: 1px solid #d6dbe0; border-radius: 4px;">
+                                        <button type="submit" class="btn btn-success" style="width:100%; padding: 8px; background: #002147; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Update Ticket</button>
                                     </form>
                                 </td>
                             </tr>
                         <% }) %>
                         <tr id="no-results" style="display:none;">
-                            <td colspan="6" style="padding: 20px; text-align: center; color: #64748b;">No tickets match your search.</td>
+                            <td colspan="6" style="padding: 20px; text-align: center; color: #5a6573;">No tickets match your search.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -131,36 +216,100 @@
         <% } %>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         (function () {
+            var rows = Array.prototype.slice.call(document.querySelectorAll('.ticket-row'));
+
+            // Live search & status filter
             var search = document.getElementById('ticket-search');
             var statusFilter = document.getElementById('status-filter');
-            if (!search || !statusFilter) { return; }
+            if (search && statusFilter) {
+                var noResults = document.getElementById('no-results');
+                var count = document.getElementById('filter-count');
 
-            var rows = Array.prototype.slice.call(document.querySelectorAll('.ticket-row'));
-            var noResults = document.getElementById('no-results');
-            var count = document.getElementById('filter-count');
+                function applyFilters() {
+                    var text = search.value.trim().toLowerCase();
+                    var status = statusFilter.value;
+                    var visible = 0;
 
-            function applyFilters() {
-                var text = search.value.trim().toLowerCase();
-                var status = statusFilter.value;
-                var visible = 0;
+                    rows.forEach(function (row) {
+                        var matchesText = !text || row.getAttribute('data-search').indexOf(text) !== -1;
+                        var matchesStatus = !status || row.getAttribute('data-status') === status;
+                        var show = matchesText && matchesStatus;
+                        row.style.display = show ? '' : 'none';
+                        if (show) { visible++; }
+                    });
 
-                rows.forEach(function (row) {
-                    var matchesText = !text || row.getAttribute('data-search').indexOf(text) !== -1;
-                    var matchesStatus = !status || row.getAttribute('data-status') === status;
-                    var show = matchesText && matchesStatus;
-                    row.style.display = show ? '' : 'none';
-                    if (show) { visible++; }
-                });
+                    noResults.style.display = visible === 0 ? '' : 'none';
+                    count.textContent = 'Showing ' + visible + ' of ' + rows.length + ' tickets';
+                }
 
-                noResults.style.display = visible === 0 ? '' : 'none';
-                count.textContent = 'Showing ' + visible + ' of ' + rows.length + ' tickets';
+                search.addEventListener('input', applyFilters);
+                statusFilter.addEventListener('change', applyFilters);
+                applyFilters();
             }
 
-            search.addEventListener('input', applyFilters);
-            statusFilter.addEventListener('change', applyFilters);
-            applyFilters();
+            // Build Analytics Charts directly from ticket rows
+            var statusCounts = {
+                'Submitted': 0,
+                'Under Review': 0,
+                'In Progress': 0,
+                'Resolved': 0,
+                'Closed': 0
+            };
+            var categoryCounts = {};
+
+            rows.forEach(function (row) {
+                var st = row.getAttribute('data-status');
+                if (statusCounts.hasOwnProperty(st)) {
+                    statusCounts[st]++;
+                }
+                var catEl = row.querySelector('.status-pill');
+                var cat = catEl ? catEl.textContent.trim() : 'Other';
+                categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+            });
+
+            var statusCanvas = document.getElementById('statusChart');
+            if (statusCanvas) {
+                new Chart(statusCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(statusCounts),
+                        datasets: [{
+                            label: 'Tickets',
+                            data: Object.values(statusCounts),
+                            backgroundColor: ['#002147', '#1a3d6b', '#b22222', '#2e7d32', '#64748b'],
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                    }
+                });
+            }
+
+            var categoryCanvas = document.getElementById('categoryChart');
+            if (categoryCanvas) {
+                var catLabels = Object.keys(categoryCounts);
+                var catValues = Object.values(categoryCounts);
+                new Chart(categoryCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels.length ? catLabels : ['No Data'],
+                        datasets: [{
+                            data: catValues.length ? catValues : [1],
+                            backgroundColor: catLabels.length ? ['#002147', '#b22222', '#1a3d6b', '#64748b', '#d9534f', '#4a6fa5'] : ['#e2e8f0']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
         })();
     </script>
 </body>
