@@ -31,8 +31,8 @@
           <div class="alert-error"><%= error %></div>
         <% } %>
 
-        <% if (successMessage) { %>
-          <div class="alert-success"><%= successMessage %></div>
+        <% if (typeof successMessage !== 'undefined' && successMessage) { %>
+            <div class="alert-success"><%= successMessage %></div>
         <% } %>
 
         <form action="/auth/register" method="POST">

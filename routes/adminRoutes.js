@@ -16,18 +16,40 @@ function isAdmin(req, res, next) {
 router.get('/dashboard', isAdmin, async (req, res) => {
     try {
         const [tickets] = await db.query('SELECT * FROM tickets ORDER BY created_at DESC');
-        const totalTickets = tickets.length;
-        const submittedCount = tickets.filter(t => t.status === 'Submitted').length;
-        const progressCount = tickets.filter(t => ['Under Review', 'In Progress'].includes(t.status)).length;
-        const resolvedCount = tickets.filter(t => ['Resolved', 'Closed'].includes(t.status)).length;
 
-        res.render('admin/dashboard', {
-            tickets,
-            totalTickets,
-            submittedCount,
-            progressCount,
-            resolvedCount
+        // Summary counts by status
+        const [statusRows] = await db.query(
+            'SELECT status, COUNT(*) AS count FROM tickets GROUP BY status'
+        );
+
+        // Summary counts by category
+        const [categoryRows] = await db.query(
+            'SELECT category, COUNT(*) AS count FROM tickets GROUP BY category'
+        );
+
+        // Build clean analytics object
+        const statusCounts = {
+            'Submitted': 0,
+            'Under Review': 0,
+            'In Progress': 0,
+            'Resolved': 0,
+            'Closed': 0
+        };
+        statusRows.forEach(row => {
+            if (statusCounts.hasOwnProperty(row.status)) {
+                statusCounts[row.status] = row.count;
+            }
         });
+
+        const analytics = {
+            total: tickets.length,
+            active: statusCounts['Submitted'] + statusCounts['Under Review'] + statusCounts['In Progress'],
+            resolved: statusCounts['Resolved'] + statusCounts['Closed'],
+            statusCounts,
+            categoryRows
+        };
+
+        res.render('admin/dashboard', { tickets, analytics });
     } catch (err) {
         console.error(err);
         res.status(500).send('Server error while loading admin dashboard.');

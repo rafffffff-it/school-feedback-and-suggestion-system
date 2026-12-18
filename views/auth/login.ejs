@@ -27,7 +27,7 @@
           <div class="alert-error"><%= error %></div>
         <% } %>
 
-        <% if (successMessage) { %>
+        <% if (typeof successMessage !== 'undefined' && successMessage) { %>
           <div class="alert-success"><%= successMessage %></div>
         <% } %>
 
