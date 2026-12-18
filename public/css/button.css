@@ -1,0 +1,59 @@
+/* ==========================================
+   Modular Button Styles (button.css) - CSPC Theme
+   ========================================== */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    cursor: pointer;
+}
+
+.nav-btn-primary {
+    background-color: #002147;
+    color: #ffffff;
+    border: 1px solid #002147;
+}
+
+.nav-btn-primary:hover {
+    background-color: #00152e;
+    border-color: #00152e;
+}
+
+.nav-btn-secondary {
+    background-color: #ffffff;
+    color: #002147;
+    border: 1px solid #cbd5e1;
+}
+
+.nav-btn-secondary:hover {
+    background-color: #f0f2f5;
+    border-color: #94a3b8;
+    color: #00152e;
+}
+
+.nav-btn-danger {
+    background-color: #fdf2f2;
+    color: #b22222;
+    border: 1px solid #f5c2c2;
+}
+
+.nav-btn-danger:hover {
+    background-color: #fce4e4;
+    border-color: #d9534f;
+    color: #8f1b1b;
+}

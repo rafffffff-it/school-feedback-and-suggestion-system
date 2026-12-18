@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - EDUVoice</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/button.css">
+</head>
+<body class="dashboard-body">
+  <main class="simple-page">
+    <div style="margin-bottom: 20px;">
+      <a href="/dashboard" class="nav-btn nav-btn-secondary">← Back to Dashboard</a>
+    </div>
+    <section class="simple-card">
+      <h1>Settings</h1>
+      <p>Manage the name shown on your EDUVoice account.</p>
+      <% if (error) { %><div class="alert-error"><%= error %></div><% } %>
+      <% if (successMessage) { %><div class="alert-success"><%= successMessage %></div><% } %>
+      <form action="/auth/settings" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="name">Display name</label>
+        <input id="name" name="name" type="text" value="<%= user.name %>" minlength="2" maxlength="100" required>
+        <div class="settings-account-email"><strong>Account email</strong><span><%= user.email %></span></div>
+        <button class="dashboard-action primary" type="submit">Save Settings</button>
+      </form>
+      <div style="margin-top: 15px;">
+        <a class="nav-btn nav-btn-secondary" href="/auth/profile">View Profile</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
