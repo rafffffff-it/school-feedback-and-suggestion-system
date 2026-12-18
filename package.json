@@ -4,8 +4,9 @@
   "description": "This is a group project for Application Development &amp; Emerging Technologies titled \"School Feedback and Suggestion System\"",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js",
-    "test": "node --test"
+    "start": "node server.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
@@ -21,7 +22,6 @@
   "homepage": "https://github.com/rafffffff-it/school-feedback-and-suggestion-system#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "dotenv": "^18.0.8",
     "ejs": "^7.0.1",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
@@ -29,6 +29,9 @@
     "mysql2": "^3.24.6"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "dotenv": "^18.0.10",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
