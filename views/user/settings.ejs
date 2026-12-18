@@ -16,7 +16,7 @@
       <h1>Settings</h1>
       <p>Manage the name shown on your EDUVoice account.</p>
       <% if (error) { %><div class="alert-error"><%= error %></div><% } %>
-      <% if (successMessage) { %><div class="alert-success"><%= successMessage %></div><% } %>
+      <% if (typeof successMessage !== 'undefined' && successMessage) { %><div class="alert-success"><%= successMessage %></div><% } %>
       <form action="/auth/settings" method="POST">
         <label for="name">Display name</label>
         <input id="name" name="name" type="text" value="<%= user.name %>" minlength="2" maxlength="100" required>
