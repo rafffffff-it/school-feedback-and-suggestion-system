@@ -1,5 +1,6 @@
 const express = require('express');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 const path = require('path');
 const db = require('./config/db');
 const csrf = require('./middleware/csrfMiddleware');
@@ -8,13 +9,28 @@ require('dotenv').config();
 const app = express();
 
 app.set('view engine', 'ejs');
+if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+}
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
 
+const sessionStore = process.env.NODE_ENV === 'test'
+    ? undefined
+    : new MySQLStore({
+        host: process.env.DB_HOST,
+        port: Number(process.env.DB_PORT || 3306),
+        user: process.env.DB_USER,
+        password: process.env.DB_PASSWORD,
+        database: process.env.DB_NAME
+    });
+
 app.use(session({
+    store: sessionStore,
+    name: 'sid',
     secret: process.env.SESSION_SECRET || 'development-only-change-session-secret',
     resave: false,
     saveUninitialized: false,
@@ -32,6 +48,8 @@ app.use((req, res, next) => {
 });
 
 app.use(csrf);
+
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 app.get('/', (req, res) => {
     res.render('index');
@@ -75,9 +93,8 @@ app.use('/admin', adminRoutes);
 const PORT = process.env.PORT || 3000;
 if (require.main === module) {
     app.listen(PORT, () => {
-        console.log(`Server is running on http://localhost:${PORT}`);
+        console.log(`Server is running on port ${PORT}`);
     });
 }
 
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
 module.exports = app;
