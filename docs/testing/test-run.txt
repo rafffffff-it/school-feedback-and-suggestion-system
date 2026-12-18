@@ -1,0 +1,44 @@
+﻿
+ RUN  v5.1.2 D:/XAMPP/htdocs/school-feedback-and-suggestion-system
+
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > GET /health returns 200 ok 15ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > blocks unauthenticated access to protected routes 9ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > rejects POST requests missing a valid CSRF token 11ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > returns validation error when submitted feedback fails validation 36ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > allows owner (user 1) to view seeded ticket 7 84ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > prevents another account (user 2) from accessing or mutating ticket 7 50ms
+ Γ£ô tests/validation.test.js > validateFeedback > accepts valid feedback and trims input values 10ms
+ Γ£ô tests/validation.test.js > validateFeedback > rejects invalid categories 3ms
+ Γ£ô tests/validation.test.js > validateFeedback > enforces subject length boundaries (5ΓÇô120 chars) 2ms
+ Γ£ô tests/validation.test.js > validateFeedback > enforces message length boundaries (5ΓÇô255 chars) 1ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  22:53:12
+   Duration  3.33s (import 50%, tests 47%, worker 2%, transform 1%)
+
+    Isolate  2 workers spawned ┬╖ ~417ms startup each (spawn + environment, per file)
+             at least ~417ms faster with isolate: false ΓÇö reuses workers across files instead of one per file
+
+
+ RUN  v5.1.2 D:/XAMPP/htdocs/school-feedback-and-suggestion-system
+
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > GET /health returns 200 ok 13ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > blocks unauthenticated access to protected routes 10ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > rejects POST requests missing a valid CSRF token 14ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > returns validation error when submitted feedback fails validation 44ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > allows owner (user 1) to view seeded ticket 7 70ms
+ Γ£ô tests/routes.test.js > School Feedback routes (auth, CSRF, validation, isolation) > prevents another account (user 2) from accessing or mutating ticket 7 49ms
+ Γ£ô tests/validation.test.js > validateFeedback > accepts valid feedback and trims input values 7ms
+ Γ£ô tests/validation.test.js > validateFeedback > rejects invalid categories 3ms
+ Γ£ô tests/validation.test.js > validateFeedback > enforces subject length boundaries (5ΓÇô120 chars) 2ms
+ Γ£ô tests/validation.test.js > validateFeedback > enforces message length boundaries (5ΓÇô255 chars) 2ms
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  22:53:25
+   Duration  2.94s (tests 52%, import 44%, worker 3%, transform 1%)
+
+    Isolate  2 workers spawned ┬╖ ~461ms startup each (spawn + environment, per file)
+             at least ~461ms faster with isolate: false ΓÇö reuses workers across files instead of one per file
+
