@@ -28,7 +28,9 @@
                         <a href="/dashboard" class="simple-back-link" style="color: #002147;">My Dashboard</a> | 
                         <a href="/auth/profile" class="simple-back-link" style="color: #002147;">My Profile</a>
                     <% } %>
-                    | <a href="/auth/logout" class="simple-back-link" style="color: #b22222;">Log Out</a>
+                    | <form action="/auth/logout" method="POST" style="display:inline;">
+                        <button type="submit" class="simple-back-link" style="border:0; background:none; padding:0; cursor:pointer; color:#b22222;">Log Out</button>
+                    </form>
                 <% } else { %>
                     <a href="/auth/login" class="simple-back-link" style="color: #002147;">Login</a> | 
                     <a href="/auth/register" class="simple-back-link" style="color: #002147;">Create Account</a>

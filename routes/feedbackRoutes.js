@@ -22,7 +22,23 @@ router.get('/new', requireAuthentication, (req, res) => {
     });
 });
 
-router.post('/new', requireAuthentication, upload.single('attachment'), async (req, res) => {
+router.post('/new', requireAuthentication, (req, res, next) => {
+    upload.single('attachment')(req, res, (err) => {
+        if (!err) {
+            return next();
+        }
+
+        const message = err.code === 'LIMIT_FILE_SIZE'
+            ? 'Attachment must be 10 MB or smaller.'
+            : 'Only JPG, PNG, GIF, and PDF files are allowed.';
+
+        return res.status(400).render('feedback/new-ticket', {
+            error: message,
+            formData: req.body,
+            successMessage: null
+        });
+    });
+}, async (req, res) => {
     try {
         const category = (req.body.category || '').trim();
         const title = (req.body.title || '').trim();
@@ -126,7 +142,17 @@ router.get('/details/:id', async (req, res) => {
         if (rows.length === 0) {
             return res.status(404).send('Ticket not found.');
         }
-        res.render('feedback/details', { ticket: rows[0] });
+
+        const ticket = rows[0];
+        const currentUser = req.session && req.session.user ? req.session.user : null;
+        if (!currentUser) {
+            return res.status(404).send('Ticket not found.');
+        }
+        if (currentUser.role !== 'admin' && ticket.user_id !== currentUser.id) {
+            return res.status(404).send('Ticket not found.');
+        }
+
+        res.render('feedback/details', { ticket });
     } catch (err) {
         console.error(err);
         res.status(500).send('Server error retrieving ticket details.');
