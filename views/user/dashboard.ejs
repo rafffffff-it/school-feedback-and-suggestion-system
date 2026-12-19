@@ -97,9 +97,11 @@
       <% } %>
 
       <div style="padding: 0 16px; margin-top: auto;">
-        <a class="nav-btn nav-btn-danger" href="/auth/logout" style="width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px;">
-          <span aria-hidden="true">⇥</span> Logout
-        </a>
+        <form action="/auth/logout" method="POST" style="width:100%;">
+          <button type="submit" class="nav-btn nav-btn-danger" style="width:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <span aria-hidden="true">⇥</span> Logout
+          </button>
+        </form>
       </div>
     </aside>
 

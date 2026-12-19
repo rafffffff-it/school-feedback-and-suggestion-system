@@ -4,7 +4,7 @@ const router = express.Router();
 const db = require('../config/db');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const validRoles = ['student', 'faculty', 'staff', 'admin'];
+const validRoles = ['student'];
 
 function isAuthenticated(req, res, next) {
     if (req.session && req.session.user) {
@@ -224,7 +224,7 @@ router.post('/settings', isAuthenticated, async (req, res) => {
     }
 });
 
-router.get('/logout', (req, res) => {
+router.post('/logout', (req, res) => {
     req.session.destroy(() => {
         res.redirect('/');
     });

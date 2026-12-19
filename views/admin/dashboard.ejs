@@ -104,7 +104,9 @@
             <div class="header-actions">
                 <a href="/dashboard" class="nav-btn nav-btn-secondary">Back to Dashboard</a>
                 <a href="/" class="nav-btn nav-btn-secondary">Back to Home</a>
-                <a href="/auth/logout" class="nav-btn nav-btn-danger">Log Out</a>
+                <form action="/auth/logout" method="POST" style="display:inline;">
+                    <button type="submit" class="nav-btn nav-btn-danger">Log Out</button>
+                </form>
             </div>
         </div>
 
