@@ -21,9 +21,9 @@ EDUVoice runs on MySQL 8.4 in production on EthioDeploy (512 MB free-tier storag
 
 ## 3. Schema Drift & Reconciliation
 
-- **Observed error:** Live MySQL 8.4 verification encountered `ER_BAD_FIELD_ERROR` (`1054`) when expected ticket columns were missing from the deployed table.
+- **Observed error:** Live MySQL 8.4 verification encountered an `ER_BAD_FIELD_ERROR` (`1054`) when expected ticket columns were missing from the deployed table.
 - **Remediation:** Applied `ALTER TABLE` statements in the host SQL Editor to add `is_anonymous` and `attachment_path`, confirmed `ERROR 1060 (42S21)` after a `25310ms` SQL Editor timeout (`id=4493`), and verified columns via `SHOW COLUMNS FROM tickets;`.
-- **Repository sync requirement:** Keep `db/schema.sql` (and any versioned migration scripts) synchronized with `is_anonymous`, `attachment_path`, and `users.password` / `users.role` before clean-clone or re-provision runs.
+- **Repository sync status:** `db/schema.sql` is now aligned with `tickets.is_anonymous` (`TINYINT(1) NOT NULL DEFAULT 0`), `tickets.attachment_path` (`VARCHAR(255) NULL`), and the `users` table definitions (`password`, `role`). Re-verify on a clean scratch DB before fresh provisioning.
 
 ## 4. Auditability & Sanitization Rules
 

@@ -25,6 +25,8 @@ CREATE TABLE `tickets` (
   `title` VARCHAR(150) NOT NULL,
   `location` VARCHAR(100) NOT NULL,
   `description` TEXT NOT NULL,
+  `is_anonymous` TINYINT(1) NOT NULL DEFAULT 0,
+  `attachment_path` VARCHAR(255) NULL,
   `status` ENUM('Submitted', 'Under Review', 'In Progress', 'Resolved', 'Closed') NOT NULL DEFAULT 'Submitted',
   `admin_remarks` TEXT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
