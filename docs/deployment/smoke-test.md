@@ -8,58 +8,58 @@
 
 ## Summary Checklist
 
-- [x] Deployment & Runtime Health (`./screenshots/01-deploy-logs.png`)
-- [x] Environment Configuration (`./screenshots/02-env-vars.png`)
-- [x] Database & Session Persistence (`./screenshots/03-db-sessions.png`)
-- [x] Admin Dashboard & Reload Check (`./screenshots/04-admin-reload.png`)
-- [x] RBAC & Route Protection (`./screenshots/05-rbac-denial.png`)
-- [x] End-to-End Ticket UI Capture (`./screenshots/06a-ticket-ui.png`)
-- [x] End-to-End Ticket SQL Persistence (`./screenshots/06b-sql-ticket.png`)
+- [x] Deployment & Runtime Health (`./01-deploy-logs.png`)
+- [x] Environment Configuration (`./02-env-vars.png`)
+- [x] Database & Session Persistence (`./03-db-sessions.png`)
+- [x] Admin Dashboard & Reload Check (`./04-admin-reload.png`)
+- [x] RBAC & Route Protection (`./05-rbac-denial.png`)
+- [x] End-to-End Ticket UI Capture (`./06a-ticket-ui.png`)
+- [x] End-to-End Ticket SQL Persistence (`./06b-sql-ticket.png`)
 - [x] HTTP Header Smoke Checks (`curl.exe -i -s`)
 
 ## 1. Deployment & Runtime Health
-![Deploy and Logs](./screenshots/01-deploy-logs.png)
+![Deploy and Logs](./01-deploy-logs.png)
 
 - Container logs show `00` errors and `00` warnings (`All Logs 06`), with `Server is running on port 3000` and no connection/auth errors.
 
 ## 2. Environment Configuration
-![Env Vars](./screenshots/02-env-vars.png)
+![Env Vars](./02-env-vars.png)
 
 - `NODE_ENV`, `SESSION_SECRET`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_NAME`, and `DB_PASSWORD` are configured as runtime-only values with secrets write-only.
 - Follow-up: Confirm whether `DB_SSL` needs explicit documentation in `.env.example`.
 
 ## 3. Database & Session Persistence
-![DB and Sessions](./screenshots/03-db-sessions.png)
+![DB and Sessions](./03-db-sessions.png)
 
 - Confirmed `sessions`, `tickets`, and `users` tables, all four role accounts (`admin`, `staff`, `student`, `faculty`), and active rows in `sessions` with no sensitive columns exposed.
 
 ## 4. Admin Dashboard & Reload Check
-![Admin Reload](./screenshots/04-admin-reload.png)
+![Admin Reload](./04-admin-reload.png)
 
 - Portal state retains `Logged in as Admin (admin)` across reload. Cross-role ticket visibility and status updates were verified during testing.
 
 ## 5. RBAC & Route Protection
-![RBAC Denial](./screenshots/05-rbac-denial.png)
+![RBAC Denial](./05-rbac-denial.png)
 
 - Requesting `/admin/dashboard` without admin privileges is blocked and displays `YOU ARE NOT ALLOWED TO ACCESS THIS PAGE!`, matching the unauthenticated `403 Forbidden` response in HTTP verification.
 
 ## 6. End-to-End Ticket Write Check
-![Ticket SQL](./screenshots/06b-sql-ticket.png)
+![Ticket SQL](./06b-sql-ticket.png)
 
 - Querying `tickets` ordered by `id DESC LIMIT 5` confirms persisted `Submitted` records (`ids 1–4`). Add `./screenshots/06a-ticket-ui.png` if your rubric requires the paired browser view.
 
 ## 7. Cross-Role Ticket Update (Admin)
-![Admin Ticket Update](./screenshots/07-admin-ticket-update.png)
+![Admin Ticket Update](./07-admin-ticket-update.png)
 
 - Logged in as privileged `admin` (`admin1.test@cspc.edu.ph`), filtered the queue for `mgr` to locate `TCK-MGRE0J` (`Smoke Test Feedback`, `Campus Facilities`, `CCS Building, IT Lab 1`), set status to `Resolved` with review note `"Smoke Test Feedback reviewed and done"`, and triggered **Update Ticket**.
 
 ## 8. Submitter Status Verification
-![Submitter Status Verified](./screenshots/08-submitter-status-verified.png)
+![Submitter Status Verified](./08-submitter-status-verified.png)
 
 - Returned to the original submitter's session and reloaded `/feedback/mine`; `TCK-MGRE0J` reflected the `Resolved` status immediately after the admin update.
 
 ## 9. Post-Logout Protected Access
-![Post-Logout Protected Check](./screenshots/09-post-logout-protected.png)
+![Post-Logout Protected Check](./09-post-logout-protected.png)
 
 - Logged out of the active session and navigated directly to `/admin/dashboard`; access was denied with the login screen and `"YOU ARE NOT ALLOWED TO ACCESS THIS PAGE!"` notice, retaining no authenticated session state.
 
