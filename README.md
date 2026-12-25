@@ -1,85 +1,103 @@
-# EDUVoice - School Feedback & Suggestion System
+# EDUVoice — School Feedback & Suggestion System
 
-## Known issues
+EDUVoice is a centralized campus feedback and suggestion platform that lets students, faculty, and staff submit categorized tickets with tracking codes, monitor progress, and receive administrative updates, while giving administrators a role-protected triage queue and notice management.
 
-- UAT and the counterpart Round 2 critique need real participants and a live counterpart URL. The repository currently contains complete records/templates, but live observations must still be added.
-- The original Round 1 critique was not attached. Replace the placeholders in `docs/round2/critique-to-change.md` with exact items and repository evidence before submission.
-- Chart.js is loaded from a CDN. In an offline venue, charts may not render; ticket management remains usable.
-- Password reset requests are acknowledged but do not send a real reset link because no mail provider or reset workflow is configured.
-- The seeded administrator password is for laboratory setup only and must be changed after deployment.
-- No defect log is stored in this repository yet. Add one and link every UAT and critique finding.
+## Live URL
 
-## 📌 Project Description
-**EDUVoice** is a centralized web platform designed for educational institutions to collect, track, and manage student feedback and suggestions. The system streamlines campus communication by allowing students to submit categorized feedback with tracking codes, monitor ticket progress, and receive updates. Administrators gain access to a dedicated dashboard for reviewing incoming submissions, updating ticket statuses, and managing campus notices.
+- **Production:** `https://school-feedback-and-suggestion-system.ethiodeploy.app`[cite: 2, 4, 5, 6]
 
----
+## Team Members
 
-## 👥 Team Members
-* **[Bricenio, Rafael]** - Backend / Routes / Business Logic /Database
-* **[Lagatic, Aris Robert]** - Frontend / Pages / Forms / UI
-* **[Morata, Luther John]** - Frontend/ Database / Authentication / Testing
+- **Rafael Bricenio** — Backend, routes, business logic, database
+- **Aris Robert Lagatic** — Frontend, pages, forms, UI
+- **Luther John Morata** — Frontend, database, authentication, testing (including `feature/login-and-registration`)
 
----
+## Features
 
-* Branch feature/login-and-registration was made by Luther John Morata
+- **Campus Portal (Students, Staff, Faculty):** Register and sign in, submit feedback with optional anonymity and attachments, track statuses (`Submitted` / `Pending`, `Under Review`, `In Progress`, `Resolved`, `Closed`), and read campus notices.
+- **Admin Triage Panel:** Search/filter tickets, update statuses and review notes (soft closures to preserve audit trails), and manage campus notices.
+- **Access Control:** Session-backed authentication, CSRF protection, `bcrypt` (`$2`) password hashing, and RBAC guards on admin routes[cite: 1, 5, 6].
 
-## AI Disclosure
-* For most of this project, this was created with the assistance of mostly just Google Gemini, 
-Copilot being a second one for the branch feature/login-and-registration.
+## Technology
 
-* In accordance with academic integrity guidelines, Generative AI tools (Gemini / Copilot) were utilized during the development of EDUVoice for the following scope:
+- **Runtime & Framework:** Node.js (Node 22 in production), Express, EJS templates
+- **Database:** MySQL 8.4 in production (MariaDB / XAMPP supported locally)
+- **Security & Testing:** Session auth, CSRF middleware, `bcrypt`, Vitest, Supertest
+- **Frontend Assets:** Modular CSS (`style.css`, `button.css`), Chart.js (CDN)
 
-* Refactoring & CSS Modularization: Decoupling navigation buttons into a standalone button.css component file (nav-btn-primary, nav-btn-secondary, nav-btn-danger).
+## Setup from a Clean Clone
 
-* UI/UX Refinements: Solving container overflow and flex-shrink edge cases for high-contrast badge components in sidebar navigation.
+1. Clone the repository and enter the project directory:
+   ```bash
+   git clone [https://github.com/rafffffff-it/school-feedback-and-suggestion-system.git](https://github.com/rafffffff-it/school-feedback-and-suggestion-system.git)
+   cd school-feedback-and-suggestion-system
 
-* Workflow Standardization: Advising on clean Git branch naming conventions (feature/), pull requests, and atomic commit practices.
+2. Install Dependencies:
+   npm ci
 
-* Architectural Evaluation: Establishing soft status closures (Closed/Resolved) for feedback tickets rather than hard SQL deletion to preserve database auditability.
+3. Copy .env.example to .env (never commit .env, credentials, or hashes). 
 
-* All AI-generated code snippets and layout configurations were manually reviewed, tested, integrated, and verified by the development team.
+4. Provision the database and apply db/schema.sql, then confirm any required ALTER TABLE columns (is_anonymous attachment_path) before starting.
 
-## ✨ Features
+5. Run npm test to verify routes and middleware, then start the server.
 
-### User / Student Portal
-* **Role-Based Authentication:** Secure registration, login, profile management, and account settings update.
-* **Feedback Submission:** Submit suggestions/complaints with automated unique tracking code generation.
-* **Submission Tracking:** View complete feedback history and real-time status updates (`Pending`, `Under Review`, `In Progress`, `Resolved`, `Closed`).
-* **Campus Notices:** Access official institutional announcements and updates.
-* **Responsive Dashboard:** Integrated sidebar navigation with modularized CSS styling.
+## Environment Variables
 
-### Admin Panel
-* **High-Contrast Admin Gateway:** Accessible conditionally via role-based access control (RBAC).
-* **Feedback Management:** Filter, review, and transition ticket statuses across all student submissions.
-* **Auditability & Data Integrity:** Implements soft status closures (`Closed`/`Resolved`) to maintain complete audit trails for academic accountability.
-* **Campus Notices Management:** Publish and update institutional announcements.
+Variable       | Required     | Purpose
+NODE_ENV       | Yes          | Runtime mode (production in deployed environments).
+PORT           | Optional     | HTTP port (production uses 3000 where configured).
+SESSION_SECRET | Yes          | Session signing key (store as write-only in host secrets).
+DB_HOST        | Yes          | MySQL/MariaDB hostname.
+DB_PORT        | Yes          | Database port (default 3306).
+DB_NAME        | Yes          | Target database name.
+DB_USER        | Yes          | Database user with privileges on DB_NAME.
+DB_PASSWORD    | Yes          | Database password (never put credentials in docs).
+DB_SSL         | Optional     | TLS/SSL toggle for database connections.
 
----
+## Database
 
-## 🛠️ Tech Stack & Architecture
-* **Backend:** Node.js, Express.js
-* **Templating Engine:** EJS (Embedded JavaScript)
-* **Database:** MySQL / MariaDB (via XAMPP)
-* **Styling:** Modular CSS (`style.css`, `button.css`)
-* **Version Control:** Git & GitHub
+1. Tables: users, tickets, and sessions.
+2. users: Uses password (varchar(255)) for bcrypt hashes and role (enum('student','staff','faculty','admin'), default 'student').
+3. tickets: Includes tracking codes (TCK-*), is_anonymous, and attachment_path.
+4. Schema Parity: Live MySQL 8.4 reconciliation added is_anonymous and attachment_path via ALTER TABLE; keep db/schema.sql updated to match.
 
----
+## Routes
 
-## 🚀 Installation & Setup Instructions
+Method & Path           | Access          | Purpose
+GET /auth/login         | Public          | Renders login view.
+POST /auth/login        | Public          | Authenticates against bcrypt hashes and starts session.
+POST /auth/logout       | Authenticated   | Destroys session and clears auth state.
+GET /feedback/mine      | Authenticated   | Shows submitter tickets and status updates[cite: 2, 4].
+POST /feedback          | Authenticated   | Creates a ticket (with optional anonymity/attachment).
+GET /admin/dashboard    | Admin           | Admin triage queue; denied to guests/non-admins.
+POST /admin/tickets/:id | Admin           | Updates ticket status and review notes[cite: 3].
 
-### Prerequisites
-* [Node.js](https://nodejs.org/) (v16.x or higher)
-* [XAMPP](https://www.apachefriends.org/) (Apache & MySQL Service)
-* [Git](https://git-scm.com/)
+## Testing
 
-## Installing via VSCode Terminal
-1. a. git --version
-   b. npm --version
-   c. node --version
-   d. For installing the repository, just type npm install
-2. npm install express ejs mysql2
-3. npm install --save-dev nodemon
-### Step 1: Clone the Repository
-```bash
-git clone [https://github.com/your-username/school-feedback-and-suggestion-system.git](https://github.com/your-username/school-feedback-and-suggestion-system.git)
-cd school-feedback-and-suggestion-system
+- **Automated:**  npm test (Vitest + Supertest).
+- **Smoke & E2E:** See docs/deployment/smoke-test.md for curl checks, ticket creation, admin updates, submitter reload verification, and post-logout route protection.
+
+## Deployment
+
+- **Host:** EthioDeploy (permanent free tier, 512 MB DB limit, 30-minute idle sleep).
+- **Build & Start:** npm ci followed by npm start (Node 22, port 3000).
+- **Applying a Schema Change:** Back up first, apply db/schema.sql or targeted ALTER TABLE statements in SQL Editor, verify with SHOW COLUMNS FROM <table>;, and commit db/schema.sql updates.
+- **Reading Logs:** Check deployment/runtime logs in the EthioDeploy dashboard before and after smoke tests.
+- **Rolling Back:** Redeploy the last known-good commit and re-run npm ci / npm start; restore from pre-change backup or run a tested compensating migration if schema drift occurred.
+
+## Known Issues (Deferred Defects)
+
+- **Protected-route unauthenticated response:** Unauthenticated hits to /admin/dashboard render the denial login screen rather than a 302/303 redirect.
+- **Idle spin-up latency:** Free-tier 30-minute idle sleep can delay initial requests or SQL editor runs.
+- **Schema/migration drift:** Manual ALTER TABLE fixes must stay synced with db/schema.sql.
+- **Password reset flow:** Reset requests are acknowledged without sending email (no mail provider configured).
+- **Offline charts:** Chart.js loads via CDN; charts may not render offline while ticket workflows remain usable.
+- **UAT & critique evidence:** Real UAT participants, live counterpart URL, Round 1 critique attachment, and a linked defect log still need to be finalized before final panel submission.
+
+## AI-Use Disclosure
+Generative AI tools (Google Gemini and GitHub Copilot on feature/login-and-registration) assisted with CSS modularization (button.css), sidebar badge layout fixes, Git workflow conventions, soft-closure design notes, and documentation drafting. All code, SQL checks, security controls, and browser/database outcomes were manually reviewed and verified by the team.
+
+## License
+Add the repository's licence file (for example, MIT or institutional coursework terms) and reference it here.
+
+
