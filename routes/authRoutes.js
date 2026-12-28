@@ -5,6 +5,7 @@ const db = require('../config/db');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const validRoles = ['student', 'faculty', 'staff'];
+const BCRYPT_ROUNDS = 10;
 
 function isAuthenticated(req, res, next) {
     if (req.session && req.session.user) {
@@ -22,33 +23,56 @@ router.get('/register', (req, res) => {
 // POST /auth/register - Process user registration with CSPC domain verification
 router.post('/register', async (req, res) => {
     try {
-        const { name, email, password, role } = req.body;
+        const { name, email, password, passwordConfirm, role } = req.body;
+        const trimmedName = (name || '').trim();
         const normalizedEmail = (email || '').trim().toLowerCase();
-        const selectedRole = role || 'student';
+        const rawPassword = typeof password === 'string' ? password : '';
+        const selectedRole = validRoles.includes(role) ? role : 'student';
+
+        const renderError = (error, status = 400) =>
+            res.status(status).render('auth/register', { error, successMessage: null });
+
+        if (!validRoles.includes(role || 'student')) {
+            return renderError('Invalid role selected.');
+        }
+
+        if (trimmedName.length < 2 || trimmedName.length > 100) {
+            return renderError('Name must be between 2 and 100 characters.');
+        }
+
+        if (!emailPattern.test(normalizedEmail)) {
+            return renderError('Please enter a valid email address.');
+        }
+
+        if (rawPassword.length < 8 || rawPassword.length > 128) {
+            return renderError('Password must be between 8 and 128 characters.');
+        }
+
+        if (typeof passwordConfirm === 'string' && passwordConfirm !== rawPassword) {
+            return renderError('Passwords do not match.');
+        }
 
         // Institutional Email Domain Verification
         if (selectedRole === 'student' && !normalizedEmail.endsWith('@my.cspc.edu.ph')) {
-            return res.render('auth/register', {
-                error: 'Students must register using a valid @my.cspc.edu.ph email address.'
-            });
+            return renderError('Students must register using a valid @my.cspc.edu.ph email address.');
         }
 
         if ((selectedRole === 'faculty' || selectedRole === 'staff') && !normalizedEmail.endsWith('@cspc.edu.ph')) {
-            return res.render('auth/register', {
-                error: 'Faculty and Staff must register using a valid @cspc.edu.ph email address.'
-            });
+            return renderError('Faculty and Staff must register using a valid @cspc.edu.ph email address.');
         }
 
         // Check if email already exists
-        const [existing] = await db.query('SELECT * FROM users WHERE email = ?', [normalizedEmail]);
+        const [existing] = await db.query('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
         if (existing.length > 0) {
-            return res.render('auth/register', { error: 'Email is already registered.' });
+            return renderError('Email is already registered.', 409);
         }
 
-        // Insert new user into database
+        const hashedPassword = await bcrypt.hash(rawPassword, BCRYPT_ROUNDS);
+
+        // Insert new user into database with bcrypt-hashed password
         await db.query(
             'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-            [name, normalizedEmail, password, selectedRole]
+            [trimmedName, normalizedEmail, hashedPassword, selectedRole]
         );
 
         res.redirect('/auth/login');
@@ -102,7 +126,7 @@ router.post('/forgot-password', async (req, res) => {
 router.post('/login', async (req, res) => {
     try {
         const email = (req.body.email || '').trim().toLowerCase();
-        const password = (req.body.password || '').trim();
+        const password = typeof req.body.password === 'string' ? req.body.password : '';
 
         if (!emailPattern.test(email)) {
             return res.render('auth/login', {
@@ -121,12 +145,13 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        if (!user.password.startsWith('$2')) {
+        if (!user.password || !user.password.startsWith('$2')) {
             return res.render('auth/login', {
                 error: 'This account requires a password reset by an administrator.',
                 successMessage: null
             });
         }
+
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (!isPasswordValid) {
