@@ -10,51 +10,43 @@
 ## Participant P1
 
 Participant: _third-year student / first use_
-Date: _YYYY-MM-DD_
-Device: _phone/laptop, browser_
-Task: Submit useful feedback or a suggestion for a campus issue, then find out the status of the submitted ticket.
-Result: _Completed / Not completed_
-Time: _m:ss_
+Date: _2026-12-27_
+Device: Laptop
+Task: "You're signed in with your campus account after spotting a crowded, broken seating area near the registrar's waiting lane and took a photo of it. File a report with that evidence, then confirm it shows up under your own submitted history."
+Result: Not completed
+Time: 6 minutes 25 seconds
 
 Observations
 
-```text
-Record timestamp, hesitation over 5 seconds, wrong turn, or question.
-```
+0:30 - User tried to log in
+1:45 - User attempted to create account
+6:00 - The system says to the user that "This account requires a password reset by the administrator"
 
 Afterwards
 
 ```text
-Confusing: _
-Expected: _
+Confusing: "tama nman pw and di nagana reset password niyo wlaa ako narerecieve"
+Expected:  "working as  expected"
 ```
 
 ## Participant P2
 
-Participant: _office staff or staff-role volunteer / first use_
-Date: _YYYY-MM-DD_
-Device: _phone/laptop, browser_
-Task: Review the feedback queue and find the oldest pending ticket, then update its status and add an official remark.
-Result: _Completed / Not completed_
-Time: _m:ss_
+Participant: Former Student Aide, current 3rd year student / first use_
+Date: _2026-12-27_
+Device: Laptop
+Task: "A colleague asked you to find the ticket about the cafeteria queue or campus safety concern, add a short note explaining what was checked, and move it to its final completed state."
+Result: _Not completed_
+Time: _3:00_
 
 Observations
 
-```text
-Record timestamp, hesitation over 5 seconds, wrong turn, or question.
-```
+0:30 - User tried to log in
+1:45 - User attempted to create account
+3:00 - Same situation: The system says to the user that "This account requires a password reset by the administrator"
 
 Afterwards
 
 ```text
-Confusing: _
-Expected: _
+Confusing: This account requires a password reset by the administrator, the former student aide said
+Expected: Working System
 ```
-
-## Summary
-
-- Participants: _2_
-- Tasks: _2_
-- Completion rate: _x of 2_
-- Median time: _m:ss_
-- Defects produced: _defect IDs and links_
